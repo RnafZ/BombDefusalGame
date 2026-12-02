@@ -1,0 +1,13 @@
+/* Gaya panel utama bom. Dimuat oleh BombPanelView. */
+
+.panel-root {
+    -fx-background-color: #05080c;
+}
+
+/* Timer digital pada slot timer. Ukuran font mengikuti ukuran desain 1586x992. */
+.timer-label {
+    -fx-text-fill: -gd-amber;
+    -fx-font-size: 150px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(224, 160, 48, 0.35), 10, 0.2, 0, 0);
+}
