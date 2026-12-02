@@ -1,0 +1,25 @@
+
+.root {
+    /* palet industrial sci-fi: gunmetal, charcoal, brushed steel, amber */
+    -gd-charcoal: #0b0e13;
+    -gd-gunmetal: #2a2f36;
+    -gd-steel: #8a9099;
+    -gd-amber: #e0a030;
+    -gd-amber-dark: #8a5a10;
+    -gd-text: #e9dcc0;
+
+    /* Indikator fungsional */
+    -gd-cyan: #3fd0e0;
+    -gd-green: #35d060;
+    -gd-red: #e03a2f;
+
+    -fx-background-color: -gd-charcoal;
+    -fx-font-family: "Consolas", "DejaVu Sans Mono", "Monospaced";
+}
+
+/* menghilangkan cincin fokus biru bawaan JavaFX pada kontrol */
+.button:focused,
+.label:focused {
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
