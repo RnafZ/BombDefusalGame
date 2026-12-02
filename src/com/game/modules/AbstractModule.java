@@ -3,7 +3,7 @@ package com.game.modules;
 import com.game.core.Bomb;
 
 public abstract class AbstractModule implements GameModule {
-    private final Bomb bomb;
+    protected final Bomb bomb;
     protected boolean solved;
     private Runnable onSolvedCallback;
     private Runnable onStrikeCallback;
