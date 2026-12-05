@@ -7,6 +7,7 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.stage.Stage;
 
+/** Titik masuk aplikasi: membuat GameFrame lalu menampilkan Main Menu. */
 public class Main extends Application {
     private GameFrame gameFrame;
 

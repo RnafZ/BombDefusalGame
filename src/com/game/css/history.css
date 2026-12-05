@@ -1,0 +1,97 @@
+/* Gaya halaman riwayat. Dimuat oleh HistoryView. */
+
+.history-root {
+    -fx-background-color: -gd-charcoal;
+}
+
+.history-panel {
+    -fx-background-color: rgba(8, 12, 16, 0.86);
+    -fx-border-color: -gd-amber-dark;
+    -fx-border-width: 2;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 16 22 16 22;
+    -fx-alignment: top-center;
+}
+
+.history-title {
+    -fx-text-fill: -gd-amber;
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+}
+
+.history-summary {
+    -fx-text-fill: -gd-text;
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+}
+
+.history-header-row {
+    -fx-border-color: transparent transparent -gd-steel transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 0 4 0;
+}
+
+.history-header {
+    -fx-text-fill: -gd-steel;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.history-cell {
+    -fx-text-fill: -gd-text;
+    -fx-font-size: 17px;
+}
+
+.history-win {
+    -fx-text-fill: -gd-green;
+    -fx-font-weight: bold;
+}
+
+.history-lose {
+    -fx-text-fill: -gd-red;
+    -fx-font-weight: bold;
+}
+
+.history-row {
+    -fx-padding: 4 0 4 0;
+}
+
+.history-row:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.06);
+}
+
+.history-message {
+    -fx-text-fill: -gd-steel;
+    -fx-font-size: 16px;
+}
+
+/* ScrollPane transparan agar panel gelap di belakangnya tetap terlihat. */
+.history-scroll,
+.history-scroll > .viewport,
+.history-rows {
+    -fx-background: transparent;
+    -fx-background-color: transparent;
+}
+
+.history-scroll .scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.history-scroll .scroll-bar .thumb {
+    -fx-background-color: #5b616a;
+    -fx-background-radius: 4;
+}
+
+.history-scroll .scroll-bar .track,
+.history-scroll .scroll-bar .increment-button,
+.history-scroll .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.history-scroll .scroll-bar .increment-arrow,
+.history-scroll .scroll-bar .decrement-arrow {
+    -fx-padding: 0;
+    -fx-shape: " ";
+}

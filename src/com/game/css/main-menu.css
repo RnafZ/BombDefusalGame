@@ -1,4 +1,4 @@
-/* Gaya Main Menu. Dimuat oleh MainMenuView. */
+/* Gaya Main Menu. Dimuat oleh MainMenuView. Gaya tombol ada di game-style.css. */
 
 .menu-root {
     -fx-background-color: -gd-charcoal;
@@ -12,36 +12,23 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.9), 6, 0.4, 0, 1);
 }
 
-/* Tombol START: dua lapis latar (garis amber di luar, badan baja gelap di dalam). */
-.menu-start-button {
-    -fx-background-color:
-        -gd-amber-dark,
-        linear-gradient(to bottom, #565c65 0%, #33383f 48%, #23272d 100%);
-    -fx-background-insets: 0, 3;
-    -fx-background-radius: 6, 4;
-    -fx-text-fill: -gd-text;
-    -fx-font-size: 30px;
-    -fx-font-weight: bold;
+/*
+ * Tombol START berbasis gambar (lihat MainMenuView#createStartButton). Ini menghapus seluruh
+ * chrome bawaan JavaFX Button (gradient, border, radius, padding, bayangan default modena.css)
+ * supaya yang tampak hanya aset u10_start_button_normal/_hover apa adanya, bukan desain baru.
+ * Sengaja TIDAK memakai efek scale/bounce/glow; satu-satunya state tambahan adalah "pressed"
+ * dengan penurunan opacity kecil agar klik tetap terasa, tanpa berlebihan.
+ */
+.start-image-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-width: 0;
+    -fx-padding: 0;
     -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.75), 12, 0.25, 0, 4);
+    -fx-effect: none;
 }
 
-.menu-start-button:hover {
-    -fx-background-color:
-        -gd-amber,
-        linear-gradient(to bottom, #6b727c 0%, #424850 48%, #2d3239 100%);
-    -fx-text-fill: #fff3d6;
-}
-
-.menu-start-button:pressed {
-    -fx-background-color:
-        -gd-amber,
-        linear-gradient(to bottom, #1c1f24 0%, #2a2e34 100%);
-    -fx-padding: 3 0 0 0;
-    -fx-text-fill: -gd-amber;
-    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.8), 10, 0.3, 0, 2);
-}
-
-.menu-start-button:disabled {
-    -fx-opacity: 0.45;
+.start-image-button:pressed {
+    -fx-opacity: 0.88;
 }
