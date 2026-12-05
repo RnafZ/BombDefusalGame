@@ -1,5 +1,6 @@
 package com.game.ui.modules;
 
+import com.game.core.SoundManager;
 import com.game.modules.ActionResult;
 import com.game.modules.SymbolsModule;
 import com.game.modules.SymbolsModule.SymbolId;
@@ -72,6 +73,10 @@ public class SymbolsModuleView extends ModuleView {
         ActionResult result = module.pressSymbol(position);
         if (result == ActionResult.PROGRESS || result == ActionResult.SOLVED) {
             highlights.get(position).setVisible(true);
+        }
+        // Tekanan benar -> press. Salah/selesai diputar oleh BombPanelView (strike/solved) tanpa press.
+        if (result == ActionResult.PROGRESS) {
+            SoundManager.playPress();
         }
         handleResult(result);
     }

@@ -2,11 +2,14 @@ package com.game.ui;
 
 import com.game.core.GameController;
 import com.game.core.GameSession;
+import com.game.core.SoundManager;
 import com.game.storage.GameHistoryRepository;
 import com.game.storage.GameRecord;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.input.KeyCode;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -48,6 +51,14 @@ public class GameFrame {
             }
         });
 
+        // Satu titik untuk suara klik semua Button JavaFX (menu, riwayat, result). Tombol berbasis
+        // ImageView di modul bom tidak memicu ActionEvent, sehingga tidak ikut terhitung dua kali.
+        scene.addEventFilter(ActionEvent.ACTION, event -> {
+            if (event.getTarget() instanceof Button) {
+                SoundManager.playPress();
+            }
+        });
+
         gameController.setOnGameEndedCallback(this::handleGameEnded);
     }
 
@@ -58,12 +69,14 @@ public class GameFrame {
         stage.setFullScreenExitHint("Tekan F11 untuk keluar dari layar penuh");
         stage.setScene(scene);
         stage.show();
+        SoundManager.playMenuBGM();
     }
 
     // ---------- Perpindahan halaman ----------
 
     /** START atau PLAY AGAIN: membuat sesi baru lalu menampilkan panel bom pada Stage yang sama. */
     private void startNewGame() {
+        SoundManager.stopBGM();
         resultDelay.stop();
         disposeBombPanel();
         try {
@@ -84,6 +97,8 @@ public class GameFrame {
         resultDelay.stop();
         disposeBombPanel();
         scene.setRoot(mainMenuView);
+        // Aman dipanggil berulang: SoundManager tidak memulai ulang BGM yang sudah berjalan.
+        SoundManager.playMenuBGM();
     }
 
     private void showHistory() {
@@ -103,6 +118,13 @@ public class GameFrame {
      * Result Screen ditampilkan setelah jeda singkat.
      */
     private void handleGameEnded(GameSession session) {
+        // Satu kali per sesi (GameController menjaganya): defuse untuk menang, explosion untuk kalah
+        // (3 strike maupun waktu habis).
+        if (session.isWin()) {
+            SoundManager.playDefuse();
+        } else {
+            SoundManager.playExplosion();
+        }
         String saveError = saveHistory(session);
         resultDelay.setOnFinished(event -> showResult(session, saveError));
         resultDelay.playFromStart();
@@ -141,5 +163,6 @@ public class GameFrame {
     public void shutdown() {
         resultDelay.stop();
         gameController.stopCurrentGame();
+        SoundManager.stopBGM();
     }
 }

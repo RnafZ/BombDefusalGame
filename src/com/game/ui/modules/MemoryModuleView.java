@@ -1,5 +1,6 @@
 package com.game.ui.modules;
 
+import com.game.core.SoundManager;
 import com.game.modules.ActionResult;
 import com.game.modules.MemoryModule;
 import com.game.ui.Resources;
@@ -31,10 +32,6 @@ public class MemoryModuleView extends ModuleView {
         super(module, slot);
         this.module = module;
         this.stageLeds = createStageLeds(MemoryModule.STAGE_COUNT);
-
-        for (ImageView led : stageLeds) {
-            led.setLayoutX(led.getLayoutX() + 33);
-        }
 
         Rectangle2D area = contentArea();
         double aspect = DISPLAY_REGION.getWidth() / DISPLAY_REGION.getHeight();
@@ -100,6 +97,10 @@ public class MemoryModuleView extends ModuleView {
     private void pressButton(int position) {
         ActionResult result = module.pressButton(position);
         if (result != ActionResult.IGNORED) {
+            // Tekanan benar -> press. Salah/selesai diputar oleh BombPanelView (strike/solved) tanpa press.
+            if (result == ActionResult.PROGRESS) {
+                SoundManager.playPress();
+            }
             refresh();
             handleResult(result);
         }

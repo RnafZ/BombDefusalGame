@@ -1,5 +1,6 @@
 package com.game.ui.modules;
 
+import com.game.core.SoundManager;
 import com.game.modules.ActionResult;
 import com.game.modules.WireModule;
 import com.game.modules.WireModule.WireColor;
@@ -200,6 +201,8 @@ public class WireModuleView extends ModuleView {
         if (result == ActionResult.IGNORED) {
             return;
         }
+        // Kabel memang terpotong untuk hasil apa pun; strike dan solved diputar oleh BombPanelView.
+        SoundManager.playCutWire();
         wireViews.get(index).setImage(cutImages.get(index));
         hitAreas.get(index).setMouseTransparent(true);
         handleResult(result);

@@ -1,5 +1,6 @@
 package com.game.ui.modules;
 
+import com.game.core.SoundManager;
 import com.game.modules.ButtonModule;
 import com.game.modules.ButtonModule.ButtonColor;
 import com.game.modules.ButtonModule.StripColor;
@@ -99,6 +100,7 @@ public class ButtonModuleView extends ModuleView {
             return;
         }
         pressed = true;
+        SoundManager.playPress(); // suara saat tombol ditekan; hasil (strike/solved) berbunyi saat dilepas
         module.press();
         buttonView.setImage(pressedImage);
         stripLedView.setImage(stripLitImage);

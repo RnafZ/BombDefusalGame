@@ -1,5 +1,6 @@
 package com.game.ui.modules;
 
+import com.game.core.SoundManager;
 import com.game.modules.ActionResult;
 import com.game.modules.MorseModule;
 import com.game.modules.MorseModule.Signal;
@@ -109,6 +110,9 @@ public class MorseModuleView extends ModuleView {
         arrow.setScaleX(pointsRight ? -1 : 1);
         arrow.setCursor(Cursor.HAND);
         arrow.setOnMouseClicked(event -> {
+            if (module.isInteractive()) {
+                SoundManager.playBeep(); // penalaan frekuensi bersifat elektronik
+            }
             module.changeFrequency(pointsRight ? 1 : -1);
             updateFrequencyDisplay();
         });
@@ -121,7 +125,12 @@ public class MorseModuleView extends ModuleView {
         ImageView button = Resources.createImageView(imagePath("mr04_input_button.png"), size);
         button.relocate(x, centerY - size / 2);
         button.setCursor(Cursor.HAND);
-        button.setOnMousePressed(event -> button.setImage(pressed));
+        button.setOnMousePressed(event -> {
+            if (module.isInteractive()) {
+                SoundManager.playPress();
+            }
+            button.setImage(pressed);
+        });
         button.setOnMouseReleased(event -> {
             button.setImage(normal);
             ActionResult result = module.transmit();

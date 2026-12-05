@@ -1,5 +1,6 @@
 package com.game.ui.modules;
 
+import com.game.core.SoundManager;
 import com.game.modules.ActionResult;
 import com.game.modules.SimonSaysModule;
 import com.game.modules.SimonSaysModule.SimonColor;
@@ -54,10 +55,6 @@ public class SimonSaysModuleView extends ModuleView {
         this.module = module;
         this.stageLeds = createStageLeds(SimonSaysModule.STAGE_COUNT);
 
-        for (ImageView led : stageLeds) {
-            led.setLayoutX(led.getLayoutX() + 33);
-        }
-
         Rectangle2D area = contentArea();
         double side = Math.min(area.getWidth(), area.getHeight()) / 2;
         double originX = area.getMinX() + (area.getWidth() - 2 * side) / 2;
@@ -100,6 +97,10 @@ public class SimonSaysModuleView extends ModuleView {
         int stageBefore = module.getStage();
         ActionResult result = module.press(color);
         handleResult(result);
+        // Tekanan benar -> press. Salah/selesai diputar oleh BombPanelView (strike/solved) tanpa press.
+        if (result == ActionResult.PROGRESS) {
+            SoundManager.playPress();
+        }
         updateStageLeds(stageLeds, module.isSolved() ? SimonSaysModule.STAGE_COUNT : module.getStage());
 
         if (result == ActionResult.STRIKE) {
@@ -133,7 +134,10 @@ public class SimonSaysModuleView extends ModuleView {
         List<KeyFrame> frames = new ArrayList<>();
         long time = 0;
         for (SimonColor color : module.getCurrentSequence()) {
-            frames.add(new KeyFrame(Duration.millis(time), event -> setLit(color, true)));
+            frames.add(new KeyFrame(Duration.millis(time), event -> {
+                setLit(color, true);
+                SoundManager.playBeep();
+            }));
             frames.add(new KeyFrame(Duration.millis(time + FLASH_ON_MILLIS), event -> setLit(color, false)));
             time += FLASH_STEP_MILLIS;
         }

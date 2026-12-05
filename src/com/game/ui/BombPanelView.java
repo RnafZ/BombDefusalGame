@@ -2,6 +2,7 @@ package com.game.ui;
 
 import com.game.core.Bomb;
 import com.game.core.GameController;
+import com.game.core.SoundManager;
 import com.game.core.TimeController;
 import com.game.modules.GameModule;
 import com.game.ui.modules.ModuleView;
@@ -52,8 +53,22 @@ public class BombPanelView extends StackPane {
         // Callback ini dilepas lagi di dispose().
         timerLabel.setText(TimeController.formatTime(gameController.getTimerController().getRemainingSeconds()));
         gameController.setOnTickCallback(seconds -> timerLabel.setText(TimeController.formatTime(seconds)));
-        gameController.setOnStrikeCallback(infoView::setStrikes);
-        gameController.setOnModuleSolvedCallback(() -> infoView.setSolvedCount(bomb.getSolvedModuleCount()));
+        // Suara strike dan solved dipicu dari callback ini karena dipanggil tepat satu kali per kejadian
+        // (markSolved dan addStrike sudah menjaga duplikasi), bukan dari refresh tampilan.
+        gameController.setOnStrikeCallback(strikes -> {
+            infoView.setStrikes(strikes);
+            // Strike terakhir langsung disusul ledakan; suara explosion berdiri sendiri.
+            if (strikes < Bomb.MAX_STRIKES) {
+                SoundManager.playStrike();
+            }
+        });
+        gameController.setOnModuleSolvedCallback(() -> {
+            infoView.setSolvedCount(bomb.getSolvedModuleCount());
+            // Modul terakhir langsung disusul defuse; suara defuse berdiri sendiri.
+            if (!bomb.areAllModulesSolved()) {
+                SoundManager.playSolved();
+            }
+        });
     }
 
     /** Label timer persis menutupi slot timer pada gambar panel. */
