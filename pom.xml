@@ -44,7 +44,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>com.game.main.Launcher</mainClass>
+                    <mainClass>com.game.main.Main</mainClass>
                 </configuration>
             </plugin>
         </plugins>
