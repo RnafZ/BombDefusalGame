@@ -1,6 +1,7 @@
+/* Gaya dasar yang berlaku di seluruh game. Dimuat pada Scene oleh GameFrame. */
 
 .root {
-    /* palet industrial sci-fi: gunmetal, charcoal, brushed steel, amber */
+    /* Palet industrial sci-fi: gunmetal, charcoal, brushed steel, amber */
     -gd-charcoal: #0b0e13;
     -gd-gunmetal: #2a2f36;
     -gd-steel: #8a9099;
@@ -17,9 +18,78 @@
     -fx-font-family: "Consolas", "DejaVu Sans Mono", "Monospaced";
 }
 
-/* menghilangkan cincin fokus biru bawaan JavaFX pada kontrol */
+/* Menghilangkan cincin fokus biru bawaan JavaFX pada kontrol. */
 .button:focused,
 .label:focused {
     -fx-focus-color: transparent;
     -fx-faint-focus-color: transparent;
+}
+
+/* ---------- Tombol industrial (dipakai Main Menu, Result Screen, dan Riwayat) ---------- */
+
+/* Dua lapis latar: garis amber di luar, badan baja gelap di dalam. */
+.primary-button {
+    -fx-background-color:
+        -gd-amber-dark,
+        linear-gradient(to bottom, #565c65 0%, #33383f 48%, #23272d 100%);
+    -fx-background-insets: 0, 3;
+    -fx-background-radius: 6, 4;
+    -fx-text-fill: -gd-text;
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.75), 12, 0.25, 0, 4);
+}
+
+.primary-button:hover {
+    -fx-background-color:
+        -gd-amber,
+        linear-gradient(to bottom, #6b727c 0%, #424850 48%, #2d3239 100%);
+    -fx-text-fill: #fff3d6;
+}
+
+.primary-button:pressed {
+    -fx-background-color:
+        -gd-amber,
+        linear-gradient(to bottom, #1c1f24 0%, #2a2e34 100%);
+    -fx-padding: 3 0 0 0;
+    -fx-text-fill: -gd-amber;
+    -fx-effect: innershadow(gaussian, rgba(0, 0, 0, 0.8), 10, 0.3, 0, 2);
+}
+
+.primary-button:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* Tombol sekunder: garis baja, aksen amber hanya saat hover. */
+.secondary-button {
+    -fx-background-color:
+        #5b616a,
+        linear-gradient(to bottom, #3d424a 0%, #272b31 100%);
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 5, 3;
+    -fx-text-fill: -gd-text;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.7), 8, 0.2, 0, 3);
+}
+
+.secondary-button:hover {
+    -fx-background-color:
+        -gd-amber-dark,
+        linear-gradient(to bottom, #4c525b 0%, #30353c 100%);
+    -fx-text-fill: #fff3d6;
+}
+
+.secondary-button:pressed {
+    -fx-background-color:
+        -gd-amber-dark,
+        linear-gradient(to bottom, #1c1f24 0%, #2a2e34 100%);
+    -fx-padding: 2 0 0 0;
+    -fx-text-fill: -gd-amber;
+}
+
+.secondary-button:disabled {
+    -fx-opacity: 0.4;
 }

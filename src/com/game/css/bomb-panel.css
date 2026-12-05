@@ -11,3 +11,96 @@
     -fx-font-weight: bold;
     -fx-effect: dropshadow(gaussian, rgba(224, 160, 48, 0.35), 10, 0.2, 0, 0);
 }
+
+/* ---------- Panel informasi bom ---------- */
+
+.info-caption {
+    -fx-text-fill: -gd-steel;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.info-serial {
+    -fx-text-fill: -gd-amber;
+    -fx-font-size: 40px;
+    -fx-font-weight: bold;
+}
+
+.info-value {
+    -fx-text-fill: -gd-text;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.info-small {
+    -fx-font-size: 17px;
+}
+
+.info-solved {
+    -fx-text-fill: -gd-green;
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Modul ---------- */
+
+/* Kilatan merah saat strike. */
+.strike-flash {
+    -fx-background-color: rgba(224, 58, 47, 0.55);
+    -fx-background-radius: 10;
+}
+
+/* Area klik kabel; menyorot baris saat kursor di atasnya. */
+.wire-hit-area {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+
+.wire-hit-area:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.07);
+    -fx-background-radius: 6;
+}
+
+.button-label {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.button-label-light {
+    -fx-text-fill: #f4f1e8;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.8), 3, 0.5, 0, 1);
+}
+
+.button-label-dark {
+    -fx-text-fill: #1c1f24;
+}
+
+.morse-frequency {
+    -fx-text-fill: -gd-cyan;
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+}
+
+.symbol-hit-area,
+.memory-hit-area {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+
+.symbol-hit-area:hover,
+.memory-hit-area:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+    -fx-background-radius: 10;
+}
+
+.memory-display-number {
+    -fx-text-fill: -gd-amber;
+    -fx-font-size: 52px;
+    -fx-font-weight: bold;
+}
+
+.memory-button-label {
+    -fx-text-fill: -gd-text;
+    -fx-font-size: 44px;
+    -fx-font-weight: bold;
+}

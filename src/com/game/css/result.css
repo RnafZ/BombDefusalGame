@@ -1,0 +1,68 @@
+/* Gaya Result Screen. Dimuat oleh ResultView. */
+
+.result-root {
+    -fx-background-color: -gd-charcoal;
+}
+
+.result-title {
+    -fx-font-size: 54px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.9), 8, 0.4, 0, 2);
+}
+
+.result-title-success {
+    -fx-text-fill: -gd-green;
+}
+
+.result-title-failed {
+    -fx-text-fill: -gd-red;
+}
+
+.result-subtitle {
+    -fx-text-fill: -gd-text;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.9), 5, 0.4, 0, 1);
+}
+
+/* Panel statistik: badan gelap semi-transparan dengan garis amber. */
+.result-panel {
+    -fx-background-color: rgba(8, 12, 16, 0.82);
+    -fx-border-color: -gd-amber-dark;
+    -fx-border-width: 2;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 18 24 18 24;
+}
+
+.stat-caption {
+    -fx-text-fill: -gd-steel;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.stat-value {
+    -fx-text-fill: -gd-amber;
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+}
+
+.result-modules {
+    -fx-text-fill: -gd-text;
+    -fx-font-size: 16px;
+    -fx-opacity: 0.8;
+}
+
+.result-buttons .primary-button {
+    -fx-font-size: 24px;
+}
+
+.result-buttons .secondary-button {
+    -fx-font-size: 20px;
+}
+
+.result-warning {
+    -fx-text-fill: -gd-red;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
