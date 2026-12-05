@@ -1,6 +1,6 @@
 package com.game.ui;
 
-// dilempar ketika gambar atau stylesheet di classpath tidak ditemukan atau gagal dibaca
+/** Dilempar ketika gambar atau stylesheet di classpath tidak ditemukan atau gagal dibaca. */
 public class ResourceNotFoundException extends RuntimeException {
 
     public ResourceNotFoundException(String path) {

@@ -3,7 +3,7 @@ package com.game.ui;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 
-// dialog sederhana untuk menampilkan kesalahan yang tidak bisa dipulihkan
+/** Dialog sederhana untuk menampilkan kesalahan yang tidak bisa dipulihkan. */
 public final class ErrorDialog {
 
     private ErrorDialog() {
