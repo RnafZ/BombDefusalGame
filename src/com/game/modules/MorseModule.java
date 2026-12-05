@@ -3,190 +3,95 @@ package com.game.modules;
 import com.game.core.Bomb;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 
+/**
+ * Modul Morse Code (manual 2.5). Lampu mengedipkan sebuah kata dalam kode Morse; pemain
+ * menerjemahkannya, mencari frekuensi kata itu pada tabel manual, mengatur frekuensi, lalu menekan TX.
+ */
 public class MorseModule extends AbstractModule {
 
-    public record Pulse(boolean on, int units) {}
-
-    private static final Map<String, String> WORD_FREQUENCIES;
-    private static final List<String> FREQUENCIES;
-    private static final Map<Character, String> MORSE_CODE;
-
-    static {
-        Map<String, String> wf = new LinkedHashMap<>();
-        wf.put("shell",  "3.505 MHz");
-        wf.put("halls",  "3.515 MHz");
-        wf.put("slick",  "3.522 MHz");
-        wf.put("trick",  "3.532 MHz");
-        wf.put("boxes",  "3.535 MHz");
-        wf.put("leaks",  "3.542 MHz");
-        wf.put("strobe", "3.545 MHz");
-        wf.put("bistro", "3.552 MHz");
-        wf.put("flick",  "3.555 MHz");
-        wf.put("bombs",  "3.565 MHz");
-        wf.put("break",  "3.572 MHz");
-        wf.put("brick",  "3.575 MHz");
-        wf.put("steak",  "3.582 MHz");
-        wf.put("sting",  "3.592 MHz");
-        wf.put("vector", "3.595 MHz");
-        wf.put("beats",  "3.600 MHz");
-        WORD_FREQUENCIES = Collections.unmodifiableMap(wf);
-        FREQUENCIES = List.copyOf(wf.values());
-
-        Map<Character, String> mc = new LinkedHashMap<>();
-        mc.put('a', ".-");    mc.put('b', "-...");  mc.put('c', "-.-.");  mc.put('d', "-..");
-        mc.put('e', ".");     mc.put('f', "..-.");  mc.put('g', "--.");   mc.put('h', "....");
-        mc.put('i', "..");    mc.put('j', ".---");  mc.put('k', "-.-");   mc.put('l', ".-..");
-        mc.put('m', "--");    mc.put('n', "-.");    mc.put('o', "---");   mc.put('p', ".--.");
-        mc.put('q', "--.-");  mc.put('r', ".-.");   mc.put('s', "...");   mc.put('t', "-");
-        mc.put('u', "..-");   mc.put('v', "...-");  mc.put('w', ".--");   mc.put('x', "-..-");
-        mc.put('y', "-.--");  mc.put('z', "--..");
-        MORSE_CODE = Collections.unmodifiableMap(mc);
+    /** Satu segmen sinyal: lampu menyala atau mati selama {@code units} satuan waktu. */
+    public record Signal(boolean on, int units) {
     }
 
-    private String targetWord;
-    private String targetFrequency;
-    private int selectedFrequencyIndex;
+    // Tabel kata dan frekuensi dari manual, diurutkan menurut frekuensi.
+    private static final String[] WORDS = {
+            "shell", "halls", "slick", "trick", "boxes", "leaks",
+            "flick", "bombs", "break", "brick", "steak", "sting"};
+    private static final String[] FREQUENCIES = {
+            "3.505", "3.515", "3.522", "3.532", "3.535", "3.542",
+            "3.555", "3.565", "3.572", "3.575", "3.582", "3.592"};
 
-    public MorseModule(Bomb bomb) {
-        super(bomb);
-        generatePuzzle();
-    }
+    /** Kode Morse huruf A sampai Z (manual 2.5). */
+    private static final String[] MORSE_CODES = {
+            ".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..", ".---", "-.-", ".-..", "--",
+            "-.", "---", ".--.", "--.-", ".-.", "...", "-", "..-", "...-", ".--", "-..-", "-.--", "--.."};
 
-    public MorseModule(Bomb bomb, String fixedWord) {
-        super(bomb);
-        if (fixedWord == null) {
-            throw new IllegalArgumentException("Kata tidak boleh null");
-        }
-        String normalized = fixedWord.trim().toLowerCase();
-        if (!WORD_FREQUENCIES.containsKey(normalized)) {
-            throw new IllegalArgumentException("Kata tidak ada di manual: " + fixedWord);
-        }
-        this.targetWord = normalized;
-        this.targetFrequency = WORD_FREQUENCIES.get(normalized);
-        reset();
-    }
+    private final Random random;
+    private int answerIndex;
+    private int selectedIndex;
 
-    @Override
-    public String getModuleId() {
-        return "morse";
-    }
-
-    @Override
-    public String getModuleName() {
-        return "Morse Code";
+    public MorseModule(Bomb bomb, Random random) {
+        super(bomb, ModuleType.MORSE);
+        this.random = random;
     }
 
     @Override
     public void generatePuzzle() {
-        List<String> words = new ArrayList<>(WORD_FREQUENCIES.keySet());
-        this.targetWord = words.get(new Random().nextInt(words.size()));
-        this.targetFrequency = WORD_FREQUENCIES.get(this.targetWord);
-        reset();
+        answerIndex = random.nextInt(WORDS.length);
+        // Frekuensi awal sengaja berbeda dari jawaban agar puzzle tidak selesai tanpa berpikir.
+        selectedIndex = (answerIndex + 1 + random.nextInt(WORDS.length - 1)) % WORDS.length;
     }
 
-    public void reset() {
-        this.solved = false;
-        this.selectedFrequencyIndex = 0;
-    }
-
-    public String getTargetWord() {
-        return targetWord;
-    }
-
-    public String getTargetFrequency() {
-        return targetFrequency;
-    }
-
-    public static List<String> getAllFrequencies() {
-        return FREQUENCIES;
-    }
-
-    public static Map<String, String> getWordFrequencyTable() {
-        return WORD_FREQUENCIES;
-    }
-
-    public String getSelectedFrequency() {
-        return FREQUENCIES.get(selectedFrequencyIndex);
-    }
-
-    public int getSelectedFrequencyIndex() {
-        return selectedFrequencyIndex;
-    }
-
-    public void nextFrequency() {
-        if (!isSolved() && selectedFrequencyIndex < FREQUENCIES.size() - 1) {
-            selectedFrequencyIndex++;
+    /** Menggeser frekuensi terpilih; melewati ujung daftar kembali ke sisi lainnya. */
+    public void changeFrequency(int delta) {
+        if (!isInteractive()) {
+            return;
         }
+        selectedIndex = Math.floorMod(selectedIndex + delta, FREQUENCIES.length);
     }
 
-    public void previousFrequency() {
-        if (!isSolved() && selectedFrequencyIndex > 0) {
-            selectedFrequencyIndex--;
+    /** Menekan TX: benar jika frekuensi terpilih adalah frekuensi kata yang dikedipkan. */
+    public ActionResult transmit() {
+        if (!isInteractive()) {
+            return ActionResult.IGNORED;
         }
-    }
-
-    public boolean transmitSelectedFrequency() {
-        return submitFrequency(getSelectedFrequency());
-    }
-
-    public boolean submitFrequency(String frequency) {
-        if (isSolved()) {
-            return true;
+        if (selectedIndex == answerIndex) {
+            markSolved();
+            return ActionResult.SOLVED;
         }
-        if (frequency != null && frequency.trim().equalsIgnoreCase(targetFrequency)) {
-            this.solved = true;
-            return true;
-        } else {
-            triggerStrike();
-            return false;
-        }
+        triggerStrike();
+        return ActionResult.STRIKE;
     }
 
-    public String getTargetMorseCode() {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < targetWord.length(); i++) {
-            String code = MORSE_CODE.get(targetWord.charAt(i));
-            if (code != null) {
-                if (i > 0) {
-                    sb.append(" ");
-                }
-                sb.append(code);
-            }
-        }
-        return sb.toString();
-    }
-
-    public List<Pulse> getMorsePulses() {
-        List<Pulse> pulses = new ArrayList<>();
-
-        for (int i = 0; i < targetWord.length(); i++) {
-            String code = MORSE_CODE.get(targetWord.charAt(i));
-            if (code == null) {
-                continue;
-            }
-
+    /**
+     * Mengubah sebuah kata menjadi urutan sinyal: titik = 1 satuan, garis = 3 satuan,
+     * jeda antar simbol 1, jeda antar huruf 3, dan jeda 7 di akhir kata sebelum diulang.
+     */
+    public static List<Signal> buildSignals(String word) {
+        List<Signal> signals = new ArrayList<>();
+        for (int i = 0; i < word.length(); i++) {
+            String code = MORSE_CODES[Character.toLowerCase(word.charAt(i)) - 'a'];
             for (int j = 0; j < code.length(); j++) {
-                char symbol = code.charAt(j);
-                pulses.add(new Pulse(true, symbol == '-' ? 3 : 1));
-
+                signals.add(new Signal(true, code.charAt(j) == '.' ? 1 : 3));
                 if (j < code.length() - 1) {
-                    pulses.add(new Pulse(false, 1));
+                    signals.add(new Signal(false, 1));
                 }
             }
-
-            if (i < targetWord.length() - 1) {
-                pulses.add(new Pulse(false, 3));
-            } else {
-                pulses.add(new Pulse(false, 7));
+            if (i < word.length() - 1) {
+                signals.add(new Signal(false, 3));
             }
         }
-
-        return Collections.unmodifiableList(pulses);
+        signals.add(new Signal(false, 7));
+        return signals;
     }
+
+    public List<Signal> getSignals() { return buildSignals(WORDS[answerIndex]); }
+    public String getWord() { return WORDS[answerIndex]; }
+    public String getAnswerFrequencyText() { return FREQUENCIES[answerIndex] + " MHz"; }
+    public String getSelectedFrequencyText() { return FREQUENCIES[selectedIndex] + " MHz"; }
+    public int getSelectedIndex() { return selectedIndex; }
+    public int getFrequencyCount() { return FREQUENCIES.length; }
 }

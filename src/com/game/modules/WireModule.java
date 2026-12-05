@@ -1,110 +1,144 @@
 package com.game.modules;
 
 import com.game.core.Bomb;
-import java.util.*;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+import java.util.TreeSet;
+
+/**
+ * Modul Wires (manual 2.1): 3, 4, atau 6 kabel berwarna. Pemain memotong kabel
+ * sesuai aturan jumlah kabel. Memotong kabel yang salah memberi strike.
+ */
 public class WireModule extends AbstractModule {
-    public enum WireColor {
-        RED, BLUE, YELLOW, WHITE, BLACK
-    }
 
-    private List<WireColor> wires;
-    private boolean[] cutStatus;
-    private int correctWireIndex;
+    public enum WireColor { RED, BLUE, YELLOW, WHITE, BLACK }
 
-    public WireModule(Bomb bomb) {
-        super(bomb);
-        generatePuzzle();
-    }
+    private static final int[] WIRE_COUNTS = {3, 4, 6};
 
-    @Override
-    public String getModuleId() {
-        return "WIRE";
-    }
+    private final Random random;
+    private final List<WireColor> wires = new ArrayList<>();
+    private boolean[] cut = new boolean[0];
+    private Set<Integer> requiredCuts = new TreeSet<>();
 
-    @Override
-    public String getModuleName() {
-        return "On the Subject of Wires";
+    public WireModule(Bomb bomb, Random random) {
+        super(bomb, ModuleType.WIRES);
+        this.random = random;
     }
 
     @Override
     public void generatePuzzle() {
-        Random rand = new Random();
-        int wireCount = 3 + rand.nextInt(4); // Acak 3 sampai 6 kabel
-        wires = new ArrayList<>();
-        cutStatus = new boolean[wireCount];
-
+        int count = WIRE_COUNTS[random.nextInt(WIRE_COUNTS.length)];
         WireColor[] colors = WireColor.values();
-        for (int i = 0; i < wireCount; i++) {
-            wires.add(colors[rand.nextInt(colors.length)]);
+        wires.clear();
+        for (int i = 0; i < count; i++) {
+            wires.add(colors[random.nextInt(colors.length)]);
         }
-
-        this.correctWireIndex = calculateCorrectWireIndex();
+        cut = new boolean[count];
+        requiredCuts = determineRequiredCuts(wires, getBomb().isLastDigitOdd());
     }
 
-    // Method ini dipanggil oleh UI JavaFX saat pemain memotong kabel ke-index (mulai dari 0)
-    public boolean cutWire(int index) {
-        if (solved || index < 0 || index >= wires.size() || cutStatus[index]) {
-            return false;
+    /**
+     * Memotong kabel pada indeks tertentu (mulai 0, dari atas).
+     * Kabel yang sudah terpotong tidak dapat dipotong lagi.
+     */
+    public ActionResult cutWire(int index) {
+        if (!isInteractive() || index < 0 || index >= cut.length || cut[index]) {
+            return ActionResult.IGNORED;
         }
-
-        cutStatus[index] = true; // Tandai kabel sudah terpotong
-
-        if (index == correctWireIndex) {
-            markSolved(); // Benar -> modul selesai!
-            return true;
-        } else {
-            triggerStrike(); // Salah -> tambah strike!
-            return false;
+        cut[index] = true;
+        if (!requiredCuts.contains(index)) {
+            triggerStrike();
+            return ActionResult.STRIKE;
         }
+        if (allRequiredWiresCut()) {
+            markSolved();
+            return ActionResult.SOLVED;
+        }
+        return ActionResult.PROGRESS;
     }
 
-    // Logika aturan pemotongan kabel sesuai Manual (3, 4, 5, dan 6 kabel)
-    private int calculateCorrectWireIndex() {
+    private boolean allRequiredWiresCut() {
+        for (int index : requiredCuts) {
+            if (!cut[index]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Menerapkan aturan manual 2.1. Aturan diperiksa berurutan; yang pertama cocok dipakai.
+     * Indeks dimulai dari 0 (kabel pertama = 0).
+     */
+    static Set<Integer> determineRequiredCuts(List<WireColor> wires, boolean lastDigitOdd) {
         int count = wires.size();
-        boolean isLastDigitOdd = bomb.isLastDigitOdd();
+        WireColor last = wires.get(count - 1);
+        Set<Integer> result = new TreeSet<>();
 
-        if (count == 3) {
-            if (!wires.contains(WireColor.RED)) return 1; // Kabel ke-2
-            if (wires.get(2) == WireColor.WHITE) return 2; // Kabel terakhir
-            if (countColor(WireColor.BLUE) > 1) return lastIndexOf(WireColor.BLUE);
-            return 2;
-        } 
-        else if (count == 4) {
-            if (countColor(WireColor.RED) > 1 && isLastDigitOdd) return lastIndexOf(WireColor.RED);
-            if (wires.get(3) == WireColor.YELLOW && countColor(WireColor.RED) == 0) return 0; // Kabel ke-1
-            if (countColor(WireColor.BLUE) == 1) return 0;
-            if (countColor(WireColor.YELLOW) > 1) return 3; // Kabel terakhir
-            return 1; // Kabel ke-2
-        } 
-        else if (count == 5) {
-            if (wires.get(4) == WireColor.BLACK && isLastDigitOdd) return 3; // Kabel ke-4
-            if (countColor(WireColor.RED) == 1 && countColor(WireColor.YELLOW) > 1) return 0;
-            if (countColor(WireColor.BLACK) == 0) return 1;
-            return 0;
-        } 
-        else { // 6 kabel
-            if (countColor(WireColor.YELLOW) == 0 && isLastDigitOdd) return 2; // Kabel ke-3
-            if (countColor(WireColor.YELLOW) == 1 && countColor(WireColor.WHITE) > 1) return 3; // Kabel ke-4
-            if (countColor(WireColor.RED) == 0) return 5; // Kabel terakhir
-            return 3; // Kabel ke-4
+        switch (count) {
+            case 3 -> {
+                if (countOf(wires, WireColor.RED) == 0) {
+                    result.add(1);
+                } else if (last == WireColor.WHITE) {
+                    result.add(2);
+                } else if (countOf(wires, WireColor.BLUE) > 1) {
+                    result.add(wires.lastIndexOf(WireColor.BLUE));
+                } else {
+                    result.add(0);
+                }
+            }
+            case 4 -> {
+                if (countOf(wires, WireColor.RED) > 1 && lastDigitOdd) {
+                    result.add(wires.lastIndexOf(WireColor.RED));
+                } else if (last == WireColor.YELLOW && countOf(wires, WireColor.RED) == 0) {
+                    result.add(0);
+                } else if (countOf(wires, WireColor.BLUE) == 1) {
+                    result.add(0);
+                } else if (countOf(wires, WireColor.YELLOW) > 1) {
+                    result.add(3);
+                } else {
+                    for (int i = 0; i < count; i++) {
+                        result.add(i);
+                    }
+                }
+            }
+            case 6 -> {
+                if (countOf(wires, WireColor.YELLOW) == 0 && lastDigitOdd) {
+                    result.add(1);
+                    result.add(2);
+                } else if (countOf(wires, WireColor.YELLOW) == 1 && countOf(wires, WireColor.WHITE) > 1) {
+                    result.add(3);
+                } else if (countOf(wires, WireColor.RED) == 0) {
+                    result.add(5);
+                } else if (countOf(wires, WireColor.BLUE) == 3) {
+                    addFirstIndexes(result, wires, WireColor.BLUE, 2);
+                } else {
+                    result.add(1);
+                    result.add(3);
+                }
+            }
+            default -> throw new IllegalArgumentException(
+                    "Manual hanya mengatur 3, 4, atau 6 kabel, diterima: " + count);
+        }
+        return result;
+    }
+
+    private static int countOf(List<WireColor> wires, WireColor color) {
+        return (int) wires.stream().filter(wire -> wire == color).count();
+    }
+
+    private static void addFirstIndexes(Set<Integer> target, List<WireColor> wires, WireColor color, int limit) {
+        for (int i = 0; i < wires.size() && target.size() < limit; i++) {
+            if (wires.get(i) == color) {
+                target.add(i);
+            }
         }
     }
 
-    private int countColor(WireColor target) {
-        return (int) wires.stream().filter(c -> c == target).count();
-    }
-
-    private int lastIndexOf(WireColor target) {
-        return wires.lastIndexOf(target);
-    }
-
-    // Getter untuk dibaca oleh UI JavaFX Member 2
-    public List<WireColor> getWires() {
-        return Collections.unmodifiableList(wires);
-    }
-
-    public boolean isWireCut(int index) {
-        return cutStatus[index];
-    }
+    public List<WireColor> getWires() { return List.copyOf(wires); }
+    public boolean isCut(int index) { return index >= 0 && index < cut.length && cut[index]; }
+    Set<Integer> getRequiredCuts() { return new TreeSet<>(requiredCuts); }
 }
