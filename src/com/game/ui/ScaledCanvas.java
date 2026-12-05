@@ -2,6 +2,12 @@ package com.game.ui;
 
 import javafx.scene.layout.Region;
 
+/**
+ * Membungkus konten berukuran desain tetap (misalnya 1586x992 piksel gambar panel)
+ * dan memperbesar atau memperkecilnya secara proporsional mengikuti ukuran window.
+ * Konten selalu di tengah; sisa ruang menjadi letterbox. Dengan cara ini, koordinat elemen
+ * yang mengikuti gambar latar tetap tepat pada ukuran window berapa pun.
+ */
 public class ScaledCanvas extends Region {
     private final double designWidth;
     private final double designHeight;
@@ -25,7 +31,7 @@ public class ScaledCanvas extends Region {
         if (scale <= 0) {
             return;
         }
-        // node di-scale terhadap titik tengahnya, jadi cukup meletakkannya di tengah area
+        // Node di-scale terhadap titik tengahnya, jadi cukup meletakkannya di tengah area.
         content.resizeRelocate((getWidth() - designWidth) / 2, (getHeight() - designHeight) / 2,
                 designWidth, designHeight);
         content.setScaleX(scale);
