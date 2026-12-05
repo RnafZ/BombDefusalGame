@@ -3,6 +3,8 @@ package com.game.core;
 import com.game.modules.GameModule;
 
 import java.util.*;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
 
 /**
  * Model bom: serial number, baterai, port, indikator, strike, dan daftar modul.

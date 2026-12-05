@@ -1,3 +1,4 @@
+
 package com.game.modules;
 
 public interface GameModule {
@@ -11,4 +12,9 @@ public interface GameModule {
 
     void setOnSolvedCallback(Runnable onSolved);
     void setOnStrikeCallback(Runnable onStrike);
+
+    // Membersihkan resource ketika modul tidak digunakan lagi
+    default void dispose() {
+        // Default: tidak ada resource yang perlu dibersihkan
+    }
 }

@@ -1,30 +1,62 @@
+
 package com.game.modules;
 
 import com.game.core.Bomb;
-import com.game.core.GameSession;
-import java.util.*;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+import java.util.Random;
 import java.util.function.Function;
 
 public class ModuleFactory {
-    public static List<GameModule> createGameModules(Bomb bomb) {
-        List<Function<Bomb, GameModule>> availableCreators = new ArrayList<>();
 
-        availableCreators.add(WireModule::new);
-        availableCreators.add(SymbolModule::new);        
-        List<GameModule> modules = new ArrayList<>();
-        Random rand = new Random();
+    public static List<GameModule> createRandomModules(
+            Bomb bomb, int moduleCount, Random random) {
 
-        if (availableCreators.size() >= GameSession.MODULE_COUNT) {
-            Collections.shuffle(availableCreators);
-            for (int i = 0; i < GameSession.MODULE_COUNT; i++) {
-                modules.add(availableCreators.get(i).apply(bomb));
-            }
+        Objects.requireNonNull(bomb, "Bomb tidak boleh null");
+        Objects.requireNonNull(random, "Random tidak boleh null");
+
+        if (moduleCount < 0) {
+            throw new IllegalArgumentException(
+                    "Jumlah modul tidak boleh negatif");
         }
-        else {
-            for (int i = 0; i < GameSession.MODULE_COUNT; i++) {
-                Function<Bomb, GameModule> creator = availableCreators.get(rand.nextInt(availableCreators.size()));
-                modules.add(creator.apply(bomb));
+
+        List<Function<Bomb, GameModule>> availableCreators =
+                new ArrayList<>();
+
+        // Daftar modul yang tersedia
+        availableCreators.add(WireModule::new);
+        availableCreators.add(SymbolModule::new);
+
+        if (moduleCount > 0 && availableCreators.isEmpty()) {
+            throw new IllegalStateException(
+                    "Tidak ada modul yang tersedia");
+        }
+
+        List<GameModule> modules = new ArrayList<>();
+
+        // Acak urutan daftar modul
+        Collections.shuffle(availableCreators, random);
+
+        // Jika jumlah modul yang diminta lebih banyak
+        // daripada jenis modul yang tersedia,
+        // modul dapat dipilih berulang kali.
+        for (int i = 0; i < moduleCount; i++) {
+
+            Function<Bomb, GameModule> creator;
+
+            if (i < availableCreators.size()) {
+                creator = availableCreators.get(i);
+            } else {
+                int randomIndex =
+                        random.nextInt(availableCreators.size());
+
+                creator = availableCreators.get(randomIndex);
             }
+
+            modules.add(creator.apply(bomb));
         }
 
         return modules;
