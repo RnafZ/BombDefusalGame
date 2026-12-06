@@ -1,2 +1,11 @@
 2026-12-05T17:02:55.277535|DEFUSED|208|2|4|4|Memory;Symbols;The Button;Wires
 2026-12-05T17:59:08.321315200|STRIKES|406|3|1|4|Wires;The Button;Memory;Symbols
+2026-12-05T18:04:21.164714500|STRIKES|259|3|1|4|Symbols;Memory;Simon Says;The Button
+2026-12-05T18:07:05.422781400|TIME_UP|0|0|0|4|Wires;Memory;Morse Code;Simon Says
+2026-12-06T13:51:29.246795100|STRIKES|404|3|0|4|Morse Code;The Button;Simon Says;Wires
+2026-12-06T13:51:52.716603200|STRIKES|412|3|1|4|Morse Code;Symbols;The Button;Wires
+2026-12-06T13:52:05.866293500|STRIKES|403|3|1|4|Wires;The Button;Simon Says;Memory
+2026-12-06T14:24:35.152707700|STRIKES|402|3|1|4|Symbols;Morse Code;Wires;Memory
+2026-12-06T14:24:59.281215900|STRIKES|399|3|0|4|Simon Says;The Button;Symbols;Memory
+2026-12-06T14:34:36.283137600|STRIKES|412|3|0|4|Memory;Symbols;Simon Says;The Button
+2026-12-06T15:09:54.340420100|STRIKES|396|3|0|4|Memory;The Button;Morse Code;Simon Says

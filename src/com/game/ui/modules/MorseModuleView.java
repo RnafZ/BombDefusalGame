@@ -110,9 +110,6 @@ public class MorseModuleView extends ModuleView {
         arrow.setScaleX(pointsRight ? -1 : 1);
         arrow.setCursor(Cursor.HAND);
         arrow.setOnMouseClicked(event -> {
-            if (module.isInteractive()) {
-                SoundManager.playBeep(); // penalaan frekuensi bersifat elektronik
-            }
             module.changeFrequency(pointsRight ? 1 : -1);
             updateFrequencyDisplay();
         });

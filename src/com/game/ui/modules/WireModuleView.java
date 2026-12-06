@@ -202,7 +202,7 @@ public class WireModuleView extends ModuleView {
             return;
         }
         // Kabel memang terpotong untuk hasil apa pun; strike dan solved diputar oleh BombPanelView.
-        SoundManager.playCutWire();
+        SoundManager.playCutwire();
         wireViews.get(index).setImage(cutImages.get(index));
         hitAreas.get(index).setMouseTransparent(true);
         handleResult(result);

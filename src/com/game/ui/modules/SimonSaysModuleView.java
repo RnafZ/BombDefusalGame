@@ -134,10 +134,7 @@ public class SimonSaysModuleView extends ModuleView {
         List<KeyFrame> frames = new ArrayList<>();
         long time = 0;
         for (SimonColor color : module.getCurrentSequence()) {
-            frames.add(new KeyFrame(Duration.millis(time), event -> {
-                setLit(color, true);
-                SoundManager.playBeep();
-            }));
+            frames.add(new KeyFrame(Duration.millis(time), event -> setLit(color, true)));
             frames.add(new KeyFrame(Duration.millis(time + FLASH_ON_MILLIS), event -> setLit(color, false)));
             time += FLASH_STEP_MILLIS;
         }

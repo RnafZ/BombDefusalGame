@@ -13,7 +13,6 @@ import java.util.Set;
 public final class SoundManager {
     private static final String SOUND_PATH = "/com/game/sound/";
     private static final Map<String, AudioClip> sfxCache = new HashMap<>();
-    /** SFX yang gagal dimuat; dicatat agar kegagalan tidak diulang dan log tidak dibanjiri setiap kali dipanggil. */
     private static final Set<String> failedSfx = new HashSet<>();
     private static MediaPlayer bgmPlayer;
     private static String currentBgm = "";
@@ -97,10 +96,8 @@ public final class SoundManager {
         }
     }
 
-    // Shortcut sesuai nama file audio Anda
-    public static void playCutWire()  { playSFX("cutwire.wav"); }
+    public static void playCutwire()  { playSFX("cutwire.wav"); }
     public static void playPress()    { playSFX("press.wav"); }
-    public static void playBeep()     { playSFX("beep.wav"); }
     public static void playStrike()   { playSFX("strike.wav"); }
     public static void playSolved()   { playSFX("solved.wav"); }
     public static void playDefuse()   { playSFX("defuse.wav"); }
